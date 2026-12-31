@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IMAKANA OS 0.1</title>
+<style>
+:root{--t:#edf0ff;--s:#9aa4cc;--g:rgba(22,30,62,.58);--l:rgba(255,255,255,.13);--b:#050816;--b2:#0f1734;--p:#7c5cff;--c:#2d9cdb}
+.light{--t:#141a36;--s:#566089;--g:rgba(255,255,255,.66);--l:rgba(60,60,130,.16);--b:#eef1ff;--b2:#dbe4ff}
+*{box-sizing:border-box;margin:0}
+body{height:100vh;overflow:hidden;color:var(--t);font:14px/1.6 "Noto Sans CJK JP","Noto Sans JP","Segoe UI",sans-serif;background:linear-gradient(160deg,var(--b),var(--b2))}
+body:before{content:"";position:fixed;inset:-20%;background:radial-gradient(40% 35% at 20% 30%,#7c5cff44,transparent),radial-gradient(35% 40% at 80% 25%,#2d9cdb3a,transparent),radial-gradient(45% 30% at 60% 85%,#5b3fd655,transparent);animation:a 90s ease-in-out infinite alternate}
+@keyframes a{to{transform:translate(4%,-3%) rotate(5deg)}}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--g);border:1px solid var(--l);border-radius:10px;padding:6px 11px}
+button{cursor:pointer;transition:.18s}button:hover:not(:disabled){border-color:var(--c);transform:translateY(-1px)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--c)}option{color:#000}textarea{width:100%;min-height:90px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.g{background:var(--g);border:1px solid var(--l);backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 18px 50px #0004,inset 0 1px #ffffff14;border-radius:20px}
+header,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header{position:relative;padding:8px 16px;border-radius:0}header b{letter-spacing:.14em}header .sp,.row .sp{flex:1}
+.badge{font-size:11px;border:1px solid var(--c);border-radius:20px;padding:0 9px;color:var(--c)}
+main{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;padding:22px;height:calc(100vh - 190px);overflow:auto;align-content:start}
+main section{padding:18px}.big{font-size:54px;font-weight:200;font-variant-numeric:tabular-nums}.sub{color:var(--s);font-size:12px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal button{padding:2px;min-width:0}.cal .on{background:var(--p);color:#fff}
+.art{height:90px;border-radius:14px;background:conic-gradient(from 90deg,var(--p),var(--c),#102050,var(--p))}
+meter{width:100%}
+#bar,#dock{position:fixed;left:50%;transform:translateX(-50%);padding:8px 14px;width:max-content;max-width:96vw}
+#bar{bottom:76px;z-index:50}#dock{bottom:10px;z-index:51;display:flex;gap:8px;overflow:auto}
+#bar input{padding:0;width:110px}#eq{display:flex;gap:2px;height:20px;align-items:end}#eq i{width:3px;height:4px;background:var(--c)}
+.play #eq i{animation:e .7s infinite alternate}.play #eq i:nth-child(even){animation-delay:.3s}@keyframes e{to{height:20px}}
+.win{position:fixed;top:60px;left:12vw;width:min(760px,76vw);height:min(68vh,calc(100vh - 200px));display:flex;flex-direction:column;animation:o .25s ease-out;background:color-mix(in srgb,var(--b2) 86%,transparent)}
+.win.max{inset:48px 0 132px!important;margin:0!important;width:auto;height:auto;border-radius:0}@keyframes o{from{opacity:0;transform:scale(.94)}}
+.tt{padding:9px 12px;border-bottom:1px solid var(--l);cursor:move}.body{padding:16px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:10px}
+#lp{position:fixed;inset:0;z-index:40;display:none;overflow:auto;padding:60px 6vw 170px;backdrop-filter:blur(30px);background:color-mix(in srgb,var(--b) 70%,transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}.grid button{display:grid;justify-items:center;gap:6px;padding:14px 6px}
+.item{padding:8px 12px;border:1px solid var(--l);border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+img,video{max-width:100%;border-radius:12px}.th{height:110px;width:100%;object-fit:cover;cursor:zoom-in}
+iframe{flex:1;background:#fff;border:0;border-radius:10px;min-height:250px}
+table{border-collapse:collapse}td input{width:90px;border-radius:0}
+.page{background:#fff;color:#111;min-height:250px;padding:28px;border-radius:8px;flex:1}
+.slide{aspect-ratio:16/9;display:grid;place-content:center;text-align:center;font-size:28px;white-space:pre-wrap;padding:20px;background:linear-gradient(135deg,#1b1650,#0d4666);color:#fff;border-radius:12px}
+@media print{body>*:not(.win),.win:not(.printing),.tt,.tools{display:none!important}body{overflow:visible;height:auto}.win.printing{position:static;width:auto;height:auto;box-shadow:none;background:#fff;border:0}}
+@media(max-width:700px){.win{left:2vw;width:96vw}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header class="g"><b>IMAKANA</b><span class="badge">OFFLINE 0.1</span><span class="sub">Everything You Need, Offline.</span><span class="sp"></span><span id="now"></span><button id="th" aria-label="テーマ切替"></button><button id="rb">再起動</button><button id="off">電源OFF</button></header>
+<main>
+<section class="g"><div class="big" id="clk"></div><div id="mcal"></div></section>
+<section class="g"><div class="art"></div><p id="np"></p><button data-open="music">プレイヤーを開く</button></section>
+<section class="g"><b>今日のタスク</b><div id="td"></div><button data-open="tasks">タスクを開く</button></section>
+<section class="g"><b>システム</b><div id="sys"></div></section>
+</main>
+<div id="lp"><div class="row"><input id="q" placeholder="アプリを検索"><select id="cat"></select><button id="lx">閉じる</button></div><br><div class="grid" id="apps"></div></div>
+<div id="bar" class="g row"><div id="eq"><i></i><i></i><i></i><i></i></div><button id="pv">前へ</button><button id="pp">再生</button><button id="nx">次へ</button><input type="range" id="seek" value="0" aria-label="シーク"><span class="sub" id="tm">0:00</span><button id="sh">シャッフル</button><button id="rp">リピート</button><input type="range" id="vol" value="70" aria-label="音量"></div>
+<nav id="dock" class="g"></nav>
+<audio id="au"></audio>
+<script>
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const FILE=location.protocol==='file:';
+const store={get(k,d){try{return JSON.parse(localStorage['ik_'+k])??d}catch{return d}},set(k,v){try{localStorage['ik_'+k]=JSON.stringify(v)}catch{alert('保存できませんでした')}}};
+const TABLES=['notes','tasks','events','weather','vault','mail_drafts','settings'];
+async function req(u,body,method){const r=await fetch(u,body?{method:method||'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{method:method||'GET'});if(!r.ok)throw Error(u+' '+r.status);return r.json().catch(()=>({}))}
+const rows=async t=>FILE?store.get(t,[]):(await req('/api/table/'+t)).rows;
+const add=async(t,o)=>FILE?store.set(t,[...store.get(t,[]),{...o,id:Date.now()}]):req('/api/'+t,o);
+const del=async(t,id)=>FILE?store.set(t,store.get(t,[]).filter(r=>r.id!=id)):req(`/api/delete/${t}/${id}`,null,'DELETE');
+const toggle=async id=>FILE?store.set('tasks',store.get('tasks',[]).map(r=>r.id==id?{...r,done:!r.done}:r)):req('/api/tasks/toggle',{id:+id});
+addEventListener('unhandledrejection',e=>alert('処理に失敗しました: '+e.reason.message));
+const day=(d=new Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const isDone=r=>!!(+r.done||+r.completed);
+function save(name,data,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+const P={music:'M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3h3M20 16a3 3 0 1 1-3-3h3',play:'M3 5h18v14H3zM10 9l5 3-5 3z',image:'M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M15 9h.1',mic:'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3',book:'M4 5q4-2 8 1 4-3 8-1v14q-4-2-8 1-4-3-8-1zM12 6v14',clock:'M12 3a9 9 0 1 0 .1 0M12 7v5l4 2',grid:'M4 4h16v16H4zM4 10h16M4 15h16M10 4v16',doc:'M6 3h9l4 4v14H6zM9 11h7M9 15h7',check:'M4 12l5 5L20 6',gear:'M12 8a4 4 0 1 0 .1 0M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3',lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',globe:'M12 3a9 9 0 1 0 .1 0M3 12h18M12 3q8 9 0 18-8-9 0-18'};
+const icon=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+const CATS=['音楽・エンタメ','学習・知識','便利ツール','仕事','システム','情報・セキュリティ'];
+const APPS=`music Music music|video Video play|gallery Gallery image|rec Recorder mic|radio Radio music
+dict Dictionary book|eng English book|kanji Kanji book|study Study check|ency Encyclopedia globe
+timer Timer clock|calc Calculator grid|cal Calendar grid|weather Weather globe|clock Clock clock
+notes Notes doc|tasks Tasks check|sheets Sheets grid|writer Writer doc|slides Slides play
+files Files doc|settings Settings gear|monitor Monitor grid|store Store grid|backup Backup doc
+browser Browser globe|mail Mail doc|trans Translate globe|maps Maps globe|vault Vault lock`.split(/[|\n]/).map((s,i)=>{const[id,n,ic]=s.split(' ');return{id,n,ic,c:CATS[i/5|0]}});
+
+// 音楽（ウィンドウと独立して再生継続）
+const au=$('#au');let tracks=[],ti=0,shuf=false,rep=false;
+const src=n=>(FILE?'music/':'/music/')+encodeURIComponent(n);
+function play(i){if(!tracks.length)return;ti=(i+tracks.length)%tracks.length;au.src=src(tracks[ti]);au.play().catch(()=>$('#np').textContent='再生できません: '+tracks[ti]);label()}
+function label(){$('#np').textContent=tracks[ti]||'曲がありません';$$('[data-tr]').forEach(b=>b.style.borderColor=b.dataset.tr==ti?'var(--c)':'')}
+const step=d=>play(shuf&&tracks.length>1?ti+1+Math.floor(Math.random()*(tracks.length-1)):ti+d);
+$('#pp').onclick=()=>!au.src?play(ti):au.paused?au.play():au.pause();
+$('#pv').onclick=()=>step(-1);$('#nx').onclick=()=>step(1);
+$('#sh').onclick=e=>{shuf=!shuf;e.target.style.background=shuf?'var(--p)':''};
+$('#rp').onclick=e=>{rep=au.loop=!rep;e.target.style.background=rep?'var(--p)':''};
+au.onplay=au.onpause=()=>{$('#bar').classList.toggle('play',!au.paused);$('#pp').textContent=au.paused?'再生':'停止'};
+au.onended=()=>step(1);
+const mm=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
+au.ontimeupdate=()=>{$('#seek').value=au.currentTime/au.duration*100||0;$('#tm').textContent=mm(au.currentTime)};
+$('#seek').oninput=e=>{if(au.duration)au.currentTime=au.duration*e.target.value/100};
+$('#vol').oninput=e=>au.volume=e.target.value/100;au.volume=.7;
+$('#vol').onchange=e=>{if(!FILE)req('/api/volume',{percent:+e.target.value})};
+
+// 保存系アプリ共通: [テーブル, 入力欄, 表示]
+const CRUD={
+notes:['notes',[['title','タイトル'],['content','本文','area']],r=>`${r.title}\n${r.content}`],
+tasks:['tasks',[['title','タスク'],['due_date','期限','date'],['priority','優先度',['high','normal','low']]],r=>`${isDone(r)?'完了 ':''}${r.title}\n期限 ${r.due_date||'なし'} ／ 優先度 ${({high:'高',normal:'中',low:'低'})[r.priority]||r.priority}`],
+cal:['events',[['event_date','日付','date'],['title','予定']],r=>`${r.event_date}　${r.title}`],
+weather:['weather',[['log_date','日付','date'],['temp','気温','number'],['condition','天気',['晴れ','くもり','雨','雪']],['memo','メモ']],r=>`${r.log_date}　${r.condition} ${r.temp}℃　${r.memo}`],
+mail:['mail_drafts',[['recipient','宛先'],['subject','件名'],['body','本文','area']],r=>`宛先: ${r.recipient}\n${r.subject}\n${r.body}`],
+vault:['vault',[['service','サービス'],['username','ユーザー名'],['password','パスワード','password']],r=>`${r.service}\n${r.username}\n••••••••`]};
+function crud(el,id){const[t,fields,show]=CRUD[id];
+el.innerHTML=`<div class="row">${fields.map(([k,l,ty])=>Array.isArray(ty)?`<select name="${k}" aria-label="${l}">${ty.map(v=>`<option>${v}</option>`).join('')}</select>`:ty==='area'?`<textarea name="${k}" placeholder="${l}"></textarea>`:`<input name="${k}" type="${ty||'text'}" placeholder="${l}" aria-label="${l}">`).join('')}<button class="add">保存</button>${id==='vault'?'<button class="gen">パスワード生成</button>':''}</div>${id==='vault'&&FILE?'<p class="sub">単体起動では暗号化せずにブラウザへ保存します。</p>':''}<div class="cm"></div><input class="find" placeholder="検索"><div class="list"></div>`;
+let all=[],m=new Date;m.setDate(1);
+const draw=()=>{const q=$('.find',el).value.toLowerCase(),v=all.filter(r=>Object.values(r).join(' ').toLowerCase().includes(q));
+$('.list',el).innerHTML=v.map(r=>`<div class="item row" data-id="${esc(r.id)}"><span>${esc(show(r))}</span><span class="sp"></span>${id==='tasks'?'<button data-a="tg">完了切替</button>':''}${id==='vault'?'<button data-a="see">表示</button><button data-a="cp">コピー</button>':''}<button data-a="rm">削除</button></div>`).join('')||'<p class="sub">まだありません。上の欄から追加してください。</p>';
+if(id==='cal')calendar($('.cm',el),m,all,d=>{$('[name=event_date]',el).value=d;$('.find',el).value=d;draw()},n=>{m.setMonth(m.getMonth()+n);draw()})};
+const load=async()=>{all=await rows(t);draw();if(id==="tasks")widgetTasks();if(id==="cal")calendar($("#mcal"),new Date,all)};
+$$('input[type=date]',el).forEach(i=>i.value=day());
+$('.find',el).oninput=draw;
+$('.add',el).onclick=async()=>{const f=$$('[name]',el),o=Object.fromEntries(f.map(i=>[i.name,i.value]));if(!o[fields[id==='weather'?1:0][0]])return alert('入力してください');await add(t,o);f.forEach(i=>{if(i.type!=='date'&&i.tagName!=='SELECT')i.value=''});load()};
+if(id==='vault')$('.gen',el).onclick=()=>{const c='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!#%+-_',i=$('[name=password]',el);i.value=[...crypto.getRandomValues(new Uint32Array(18))].map(n=>c[n%c.length]).join('');i.type='text'};
+$('.list',el).onclick=async e=>{const a=e.target.dataset.a;if(!a)return;const box=e.target.closest('[data-id]'),r=all.find(x=>x.id==box.dataset.id);
+if(a==='see'){const s=$('span',box),on=e.target.textContent==='表示';s.textContent=on?`${r.service}\n${r.username}\n${r.password}`:show(r);e.target.textContent=on?'隠す':'表示'}
+else if(a==='cp')navigator.clipboard.writeText(r.password).then(()=>e.target.textContent='コピー済み');
+else if(a==='tg'){await toggle(r.id);load()}else if(confirm('削除しますか？')){await del(t,r.id);load()}};
+load()}
+function calendar(el,m,ev,pick,move){const y=m.getFullYear(),mo=m.getMonth();
+el.innerHTML=`<div class="row">${move?'<button data-m="-1">前月</button>':''}<b>${y}年${mo+1}月</b>${move?'<button data-m="1">翌月</button>':''}</div><div class="cal">${[...'日月火水木金土'].map(d=>`<span>${d}</span>`).join('')}${'<span></span>'.repeat(new Date(y,mo,1).getDay())}${Array.from({length:new Date(y,mo+1,0).getDate()},(_,i)=>{const d=day(new Date(y,mo,i+1));return`<button data-d="${d}" class="${d===day()?'on':''}">${i+1}${ev.some(e=>e.event_date===d)?'•':''}</button>`}).join('')}</div>`;
+el.onclick=e=>{const b=e.target.dataset;if(b.d)pick?pick(b.d):open_('cal');if(b.m)move(+b.m)}}
+
+const picker=(accept,multi)=>`<input type="file" accept="${accept}"${multi?' multiple':''}>`;
+const R={
+music(el){el.innerHTML=(tracks.map((t,i)=>`<button data-tr="${i}">${esc(t)}</button>`).join('')||'<p>曲がありません。</p>')+'<p class="sub">シャッフル・リピート・音量は下の音楽バーで操作します。</p>';el.onclick=e=>{const b=e.target.closest('[data-tr]');if(b)play(+b.dataset.tr)};label()},
+radio(el){el.innerHTML='<div class="art"></div><h3>IMAKANA ローカル放送</h3><button>放送を始める</button><p class="sub">music フォルダの曲をランダムに流し続けます。</p>';$('button',el).onclick=()=>{if(!shuf)$('#sh').click();play(Math.random()*tracks.length|0)}},
+video(el){el.innerHTML=picker('video/*')+'<video controls></video><button>全画面</button>';const v=$('video',el);let u;$('input',el).onchange=e=>{const f=e.target.files[0];if(!f)return;URL.revokeObjectURL(u);au.pause();v.src=u=URL.createObjectURL(f)};$('button',el).onclick=()=>v.requestFullscreen();return()=>{v.pause();URL.revokeObjectURL(u)}},
+gallery(el){el.innerHTML=picker('image/*',1)+'<button>スライドショー</button><img class="pv" alt="" hidden><div class="grid"></div>';let u=[],n=0,t;const pv=$('.pv',el),see=i=>{n=i%u.length;pv.src=u[n];pv.hidden=false};$('input',el).onchange=e=>{u.forEach(URL.revokeObjectURL);u=[...e.target.files].map(URL.createObjectURL);$('.grid',el).innerHTML=u.map((x,i)=>`<img class="th" src="${x}" data-i="${i}" alt="画像${i+1}">`).join('')};el.onclick=e=>{if(e.target.dataset.i)see(+e.target.dataset.i)};pv.onclick=()=>{pv.hidden=true;clearInterval(t);t=0};$('button',el).onclick=()=>{if(!u.length)return;clearInterval(t);see(0);t=setInterval(()=>see(n+1),3000)};return()=>{clearInterval(t);u.forEach(URL.revokeObjectURL)}},
+rec(el){el.innerHTML='<button>録音開始</button><p></p><audio controls></audio><button disabled>保存</button>';const[b,s]=$$('button',el),p=$('p',el);let r,st,blob,dead=false;b.onclick=async()=>{if(r?.state==='recording')return r.stop();try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{return p.textContent='マイクを使えません。接続と許可を確認してください。'}if(dead)return st.getTracks().forEach(t=>t.stop());const c=[];r=new MediaRecorder(st);r.ondataavailable=e=>c.push(e.data);r.onstop=()=>{blob=new Blob(c,{type:r.mimeType});$('audio',el).src=URL.createObjectURL(blob);st.getTracks().forEach(t=>t.stop());s.disabled=false;b.textContent='録音開始';p.textContent=''};r.start();b.textContent='録音停止';p.textContent='録音中'};s.onclick=()=>save(`録音_${day()}.${blob.type.includes('ogg')?'ogg':'webm'}`,blob);return()=>{dead=true;if(r?.state==='recording')r.stop()}},
+timer(el){el.innerHTML='<h3>タイマー</h3><div class="row"><input type="number" value="3" min="0">分<button>開始／停止</button></div><div class="big a"></div><h3>ストップウォッチ</h3><div class="big b">0.0</div><div class="row"><button>開始／停止</button><button>リセット</button></div>';const[tb,sb,rs]=$$('button',el),i=$('input',el);let end=0,left=180,on=0,acc=0,ac;i.oninput=()=>{end=0;left=i.value*60};
+const beep=()=>[0,.4,.8].forEach(d=>{const o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=880;o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.25)});
+tb.onclick=()=>{ac=ac||new AudioContext;if(end){left=(end-Date.now())/1000;end=0}else{if(left<=0)left=i.value*60;end=Date.now()+left*1000}};
+sb.onclick=()=>{if(on){acc+=Date.now()-on;on=0}else on=Date.now()};rs.onclick=()=>{acc=0;if(on)on=Date.now()};
+const t=setInterval(()=>{if(end&&Date.now()>=end){end=0;left=0;beep()}$('.a',el).textContent=mm(Math.ceil(end?(end-Date.now())/1000:left));$('.b',el).textContent=((acc+(on?Date.now()-on:0))/1000).toFixed(1)},100);return()=>{clearInterval(t);ac?.close()}},
+calc(el){el.innerHTML='<input placeholder="例: sqrt(16)+200*10%"><div class="grid">'+'7 8 9 / 4 5 6 * 1 2 3 - 0 . % + ( ) sqrt( sin( cos( log( C ='.split(' ').map(k=>`<button>${k}</button>`).join('')+'</div><div class="h"></div>';const i=$('input',el);const run=()=>{try{const x=i.value;if(!/^([\d+\-*/().% ]|sqrt|sin|cos|log)*$/.test(x))throw 0;const v=Function(`const{sqrt,sin,cos}=Math,log=Math.log10;return(${x.replace(/(\d+(\.\d+)?)%/g,'($1/100)')})`)();if(!Number.isFinite(v))throw 0;const r=+v.toPrecision(12);$('.h',el).insertAdjacentHTML('afterbegin',`<div class="item">${esc(x)} = ${r}</div>`);i.value=r}catch{alert('式を確認してください')}};el.onclick=e=>{const k=e.target.textContent;if(e.target.tagName!=='BUTTON')return;if(k==='=')run();else i.value=k==='C'?'':i.value+k};i.onkeydown=e=>{if(e.key==='Enter')run()}},
+clock(el){el.innerHTML='<svg viewBox="-50 -50 100 100" width="200" stroke="currentColor" fill="none" style="align-self:center;flex:none;height:200px"><circle r="47"/><path d="M0 0V-24" stroke-width="3"/><path d="M0 0V-36" stroke-width="2"/><path d="M0 0V-40" stroke="#2d9cdb"/></svg><div></div>';const h=$$('path',el);const f=()=>{const d=new Date,s=d.getSeconds(),m=d.getMinutes()+s/60;[(d.getHours()%12+m/60)*30,m*6,s*6].forEach((a,i)=>h[i].setAttribute('transform',`rotate(${a})`));$('div',el).innerHTML=[['東京','Asia/Tokyo'],['ロンドン','Europe/London'],['ニューヨーク','America/New_York'],['ロサンゼルス','America/Los_Angeles'],['シドニー','Australia/Sydney']].map(([n,z])=>`<div class="item">${n}　${d.toLocaleString('ja-JP',{timeZone:z,weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})}</div>`).join('')};f();const t=setInterval(f,1000);return()=>clearInterval(t)},
+sheets(el){const d=store.get('sheet',{});el.innerHTML='<div class="row"><button>CSV出力</button><span></span></div><div style="overflow:auto"><table></table></div>';$('table',el).innerHTML='<tr><th></th>'+[...'ABCDEF'].map(c=>`<th>${c}</th>`).join('')+'</tr>'+Array.from({length:15},(_,r)=>`<tr><th>${r+1}</th>${[...'ABCDEF'].map(c=>`<td><input data-k="${c}${r+1}" value="${esc(d[c+(r+1)]||'')}" aria-label="${c}${r+1}"></td>`).join('')}</tr>`).join('');
+const sum=()=>{const n=Object.values(d).filter(v=>v.trim()&&!isNaN(v)).map(Number),s=n.reduce((a,b)=>a+b,0);$('span',el).textContent=`合計 ${+s.toFixed(6)} ／ 平均 ${n.length?+(s/n.length).toFixed(6):0}`};el.oninput=e=>{d[e.target.dataset.k]=e.target.value;store.set('sheet',d);sum()};$('button',el).onclick=()=>save('sheet.csv','\ufeff'+$$('tr',el).slice(1).map(r=>$$('input',r).map(i=>`"${i.value.replace(/"/g,'""')}"`).join(',')).join('\r\n'),'text/csv');sum()},
+writer(el){el.innerHTML='<div class="row tools"><button data-c="bold">太字</button><button data-c="formatBlock" data-v="h2">見出し</button><button data-c="formatBlock" data-v="p">本文</button><button data-c="insertUnorderedList">箇条書き</button><button class="pr">印刷／PDF保存</button></div><div class="page" contenteditable></div>';const p=$('.page',el);p.innerHTML=store.get('doc','');p.oninput=()=>store.set('doc',p.innerHTML);p.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};$$('[data-c]',el).forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{document.execCommand(b.dataset.c,false,b.dataset.v);p.oninput()}});$('.pr',el).onclick=()=>{const w=el.closest('.win');w.classList.add('printing');print();w.classList.remove('printing')}},
+slides(el){let s=store.get('slides',['タイトル']),n=0;el.innerHTML='<div class="row"><button>前</button><button>次</button><button>追加</button><button>削除</button><button>発表</button><span></span></div><textarea></textarea><div class="slide" tabindex="0"></div>';const t=$('textarea',el),v=$('.slide',el),draw=()=>{t.value=v.textContent=s[n];$('span',el).textContent=`${n+1} / ${s.length}`;store.set('slides',s)};const go=d=>{n=Math.max(0,Math.min(s.length-1,n+d));draw()};const[a,b,c,x,f]=$$('button',el);a.onclick=()=>go(-1);b.onclick=()=>go(1);c.onclick=()=>{s.splice(++n,0,'新しいスライド');draw()};x.onclick=()=>{if(s.length>1){s.splice(n,1);go(-1)}};f.onclick=()=>{v.requestFullscreen();v.focus()};v.onclick=()=>go(1);v.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' ')go(1);if(e.key==='ArrowLeft')go(-1)};t.oninput=()=>{s[n]=v.textContent=t.value;store.set('slides',s)};draw()},
+async files(el){el.innerHTML='<input placeholder="ファイルを検索"><div></div>';if(FILE)return $('div',el).textContent='ファイル一覧はサーバー起動時に表示されます。';const f=(await req('/api/files')).files,i=$('input',el);(i.oninput=()=>$('div',el).innerHTML=f.filter(x=>(x.folder+x.name).toLowerCase().includes(i.value.toLowerCase())).map(x=>`<div class="item">${esc(x.folder)}/${esc(x.name)}　<span class="sub">${esc(x.type)} ${esc(x.size_kb)}KB</span></div>`).join(''))()},
+monitor(el){const f=()=>sys(el);f();const t=setInterval(f,3000);return()=>clearInterval(t)},
+settings(el){el.innerHTML=`<button data-s="t">ダーク／ライト切替</button><label>文字サイズ <input type="range" min="80" max="130" value="${store.get('zoom',100)}"></label><label>壁紙 <select><option value="0">オーロラ</option><option value="100">夕焼け</option><option value="260">深海の緑</option></select></label><p>状態: ${FILE?'単体起動（ブラウザ保存）':'ローカルサーバー接続'}・外部通信なし</p><button data-s="rb">再起動</button><button data-s="off">電源OFF</button>`;$('select',el).value=store.get('hue',0);$('input',el).oninput=e=>setting('zoom',+e.target.value);$('select',el).onchange=e=>setting('hue',+e.target.value);el.onclick=e=>{const k=e.target.dataset.s;if(k)$({t:'#th',rb:'#rb',off:'#off'}[k]).click()}},
+backup(el){el.innerHTML='<button>バックアップを書き出す</button><label>復元するJSON '+picker('.json')+'</label><p class="sub">Writer・Sheets・Slidesの内容は対象外です。</p>';$('button',el).onclick=async()=>{const d=FILE?Object.fromEntries(TABLES.map(t=>[t,store.get(t,[])])):await req('/api/backup');save(`imakana_backup_${day()}.json`,JSON.stringify(d,null,2),'application/json')};$('input',el).onchange=async e=>{let d;try{d=JSON.parse(await e.target.files[0].text())}catch{return alert('JSONを読み込めません')}if(!confirm('現在のデータを置き換える可能性があります。復元しますか？'))return;if(FILE)TABLES.forEach(t=>{if(Array.isArray(d[t]))store.set(t,d[t])});else await req('/api/restore',d);alert('復元しました');location.reload()}},
+browser(el){el.innerHTML=picker('.html,.htm')+'<iframe sandbox title="ローカルHTML"></iframe>';$('input',el).onchange=async e=>{const f=e.target.files[0];if(f)$('iframe',el).srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:">'+await f.text()}}
+};
+Object.keys(CRUD).forEach(id=>R[id]=el=>crud(el,id));
+
+let z=10;const wins={};
+function open_(id){$('#lp').style.display='none';if(wins[id])return wins[id].style.zIndex=++z;const a=APPS.find(x=>x.id===id),w=document.createElement('div');w.className='win g';w.style.zIndex=++z;const k=Object.keys(wins).length%5*26;w.style.margin=`${k}px 0 0 ${k}px`;
+w.innerHTML=`<div class="tt row">${icon(a.ic)}<b>${a.n}</b><span class="sp"></span><button>最大化</button><button>閉じる</button></div><div class="body"></div>`;document.body.append(w);wins[id]=w;
+const done=R[id]($('.body',w)),[mx,cl]=$$('.tt button',w);mx.onclick=()=>mx.textContent=w.classList.toggle('max')?'戻す':'最大化';cl.onclick=()=>{if(typeof done==='function')done();w.remove();delete wins[id]};w.onpointerdown=()=>w.style.zIndex=z<39?++z:z;
+$('.tt',w).onpointerdown=e=>{if(e.target.closest('button')||w.classList.contains('max'))return;const h=e.currentTarget,x=e.clientX-w.offsetLeft,y=e.clientY-w.offsetTop;h.setPointerCapture(e.pointerId);h.onpointermove=m=>{w.style.margin=0;w.style.left=m.clientX-x+'px';w.style.top=Math.max(48,m.clientY-y)+'px'};h.onpointerup=()=>h.onpointermove=null};if(z>=39)$$('.win').sort((a,b)=>a.style.zIndex-b.style.zIndex).concat(w).forEach((e,i)=>e.style.zIndex=10+i),z=10+$$('.win').length}
+
+function launcher(){const q=$('#q').value.toLowerCase(),c=$('#cat').value;$('#apps').innerHTML=APPS.filter(a=>(!c||a.c===c)&&a.n.toLowerCase().includes(q)).map(a=>`<button data-open="${a.id}" ${R[a.id]?'':'disabled'}>${icon(a.ic)}<span>${a.n}</span>${R[a.id]?'':'<small>未搭載</small>'}</button>`).join('')}
+$('#cat').innerHTML='<option value="">すべて</option>'+CATS.map(c=>`<option>${c}</option>`).join('');$('#q').oninput=$('#cat').onchange=launcher;launcher();
+$('#dock').innerHTML=`<button id="la">${icon('grid')} アプリ</button>`+['music','notes','tasks','cal','calc','files','settings'].map(id=>{const a=APPS.find(x=>x.id===id);return`<button data-open="${id}" title="${a.n}" aria-label="${a.n}">${icon(a.ic)}</button>`}).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)open_(b.dataset.open)});
+$('#la').onclick=()=>$('#lp').style.display=$('#lp').style.display==='block'?'none':'block';$('#lx').onclick=()=>$('#lp').style.display='none';
+
+function apply(k,v){if(k==='theme'){document.body.classList.toggle('light',v==='light');$('#th').textContent=v==='light'?'ダーク':'ライト'}if(k==='zoom')document.body.style.zoom=v/100;if(k==='hue')document.documentElement.style.setProperty('--p',['#7c5cff','#e0568a','#139a86'][[0,100,260].indexOf(+v)]||'#7c5cff')}
+function setting(k,v){apply(k,v);store.set(k,v);if(!FILE)req('/api/settings',{key:k,value:String(v)})}
+$('#th').onclick=()=>setting('theme',document.body.classList.contains('light')?'dark':'light');
+['theme','zoom','hue'].forEach(k=>apply(k,store.get(k,{theme:'dark',zoom:100,hue:0}[k])));
+const power=async(k,n)=>{if(!confirm(n+'しますか？'))return;if(FILE)return k==='reboot'?location.reload():alert('単体起動では電源を操作できません');await req('/api/power/'+k,{})};
+$('#rb').onclick=()=>power('reboot','再起動');$('#off').onclick=()=>power('shutdown','電源OFF');
+
+async function sys(el){if(FILE)return el.textContent='CPU・メモリ・容量はサーバー起動時に表示されます。';try{const s=await req('/api/system');el.innerHTML=[['CPU',s.cpu_percent,100,'%'],['メモリ',s.mem_used_mb,s.mem_total_mb,'MB'],['ストレージ',s.disk_used_gb,s.disk_total_gb,'GB']].map(([n,v,m,u])=>`<p>${n} ${+v} ${u==='%'?'%':`/ ${+m} ${u}`}</p><meter max="${+m}" value="${+v}"></meter>`).join('')}catch{el.textContent='システム情報を取得できません。'}}
+async function widgetTasks(){const t=(await rows('tasks')).filter(r=>!isDone(r)&&(!r.due_date||r.due_date<=day()));$('#td').innerHTML=t.slice(0,5).map(r=>`<p>${esc(r.title)}</p>`).join('')||'<p class="sub">今日のタスクはありません。</p>'}
+let today;const tick=()=>{const d=new Date;$('#now').textContent=d.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'})+' '+d.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});$('#clk').textContent=d.toLocaleTimeString('ja-JP');if(today!==day()){today=day();rows('events').then(e=>calendar($('#mcal'),new Date,e))}};
+tick();setInterval(tick,1000);sys($('#sys'));setInterval(()=>sys($('#sys')),5000);widgetTasks();
+(async()=>{try{tracks=FILE?["サンタは中央線でやってくる.mp3","しゅわしゅわハニーレモン350ml.mp3"]:(await req('/api/music')).tracks}finally{label()}})();
+const list=(el,data,key)=>{el.innerHTML='<input placeholder="検索"><div class="list"></div>';const fav=store.get(key,[]),i=$('input',el);const d=()=>$('.list',el).innerHTML=data.map((r,n)=>[r,n]).filter(([r])=>r.join(' ').toLowerCase().includes(i.value.toLowerCase())).sort((a,b)=>fav.includes(b[0][0])-fav.includes(a[0][0])).map(([r,n])=>`<div class="item row"><b>${r[0]}</b><span>${r.slice(1).join(' ／ ')}</span><span class="sp"></span><button data-n="${n}">${fav.includes(r[0])?'★':'☆'}</button></div>`).join('')||'<p>見つかりません。</p>';i.oninput=d;el.onclick=e=>{const n=e.target.dataset.n;if(n===undefined)return;const k=data[n][0],p=fav.indexOf(k);p<0?fav.push(k):fav.splice(p,1);store.set(key,fav);d()};d()};
+const W=`apple りんご ˈæpəl|book 本 bʊk|cat 猫 kæt|dog 犬 dɔɡ|water 水 ˈwɔːtər|fire 火 ˈfaɪər|tree 木 triː|mountain 山 ˈmaʊntən|river 川 ˈrɪvər|sea 海 siː|sky 空 skaɪ|rain 雨 reɪn|snow 雪 snoʊ|flower 花 ˈflaʊər|school 学校 skuːl|teacher 先生 ˈtiːtʃər|student 学生 ˈstuːdənt|friend 友達 frɛnd|family 家族 ˈfæməli|house 家 haʊs|station 駅 ˈsteɪʃən|train 電車 treɪn|car 車 kɑːr|food 食べ物 fuːd|rice ご飯 raɪs|bread パン brɛd|music 音楽 ˈmjuːzɪk|time 時間 taɪm|today 今日 təˈdeɪ|tomorrow 明日 təˈmɑːroʊ|morning 朝 ˈmɔːrnɪŋ|night 夜 naɪt|eat 食べる iːt|drink 飲む drɪŋk|go 行く ɡoʊ|come 来る kʌm|see 見る siː|read 読む riːd|write 書く raɪt|study 勉強する ˈstʌdi|big 大きい bɪɡ|small 小さい smɔːl|new 新しい nuː|old 古い oʊld|happy うれしい ˈhæpi|beautiful 美しい ˈbjuːtɪfəl|thank_you ありがとう ˈθæŋk_juː|hello こんにちは həˈloʊ|goodbye さようなら ˌɡʊdˈbaɪ`.split('|').map(s=>s.split(' ').map(x=>x.replace(/_/g,' ')));
+R.dict=el=>list(el,W,'favd');
+R.kanji=el=>list(el,`山 サン・やま 山 3 やま|川 セン・かわ 川 3 かわ|木 モク・き 木 4 き|林 リン・はやし 木 8 はやし|森 シン・もり 木 12 もり|水 スイ・みず 水 4 みず|海 カイ・うみ 水 9 うみ|火 カ・ひ 火 4 ひ|日 ニチ・ひ 日 4 太陽・日にち|月 ゲツ・つき 月 4 つき|人 ジン・ひと 人 2 ひと|休 キュウ・やすむ 人 6 やすむ|口 コウ・くち 口 3 くち|心 シン・こころ 心 4 こころ|手 シュ・て 手 4 て|花 カ・はな 艸 7 はな|雨 ウ・あめ 雨 8 あめ|学 ガク・まなぶ 子 8 まなぶ|語 ゴ・かたる 言 14 ことば|駅 エキ 馬 14 えき`.split('|').map(s=>{const[a,b,c,d,e]=s.split(' ');return[a,b,'部首 '+c,d+'画',e]}),'favk');
+R.ency=el=>list(el,`太陽|理科|太陽系の中心にある恒星。
+月|理科|地球の衛星。満ち欠けをする。
+光合成|理科|植物が光で二酸化炭素と水から養分を作る働き。
+水の三態|理科|固体・液体・気体の三つの状態。
+富士山|地理|標高3776mの日本一高い山。
+琵琶湖|地理|滋賀県にある日本最大の湖。
+信濃川|地理|日本一長い川。
+鎌倉幕府|歴史|源頼朝が開いた武家政権。
+明治維新|歴史|江戸幕府から新政府へ移った改革。
+円周率|数学|円周と直径の比。約3.14。
+素数|数学|1と自分自身だけが約数の2以上の整数。
+CPU|情報|コンピューターの計算と制御を担う部品。
+OS|情報|機器とアプリを管理する基本ソフト。`.split('\n').map(s=>s.split('|')),'fave');
+R.trans=el=>{el.innerHTML='<textarea placeholder="日本語か英単語"></textarea><button>翻訳</button><p class="sub">辞書の単語を置き換える簡易翻訳です。文章の翻訳はできません。</p><div></div>';let h=store.get('th',[]);const d=()=>$('div',el).innerHTML=h.map(x=>`<div class="item">${esc(x)}</div>`).join('');$('button',el).onclick=()=>{const s=$('textarea',el).value.trim();if(!s)return;let o=s;if(/^[\x00-\x7f]+$/.test(s))o=s.replace(/thank you|[a-z]+/gi,w=>W.find(x=>x[0]===w.toLowerCase())?.[1]||w);else[...W].sort((a,b)=>b[1].length-a[1].length).forEach(x=>o=o.split(x[1]).join(' '+x[0]+' '));h=[s+' → '+o.trim(),...h].slice(0,30);store.set('th',h);d()};d()};
+R.eng=el=>{let n=0,back=false,k=store.get('known',[]);el.innerHTML='<p></p><button class="page big"></button><div class="row"><button>覚えた</button><button>次へ</button></div>';const[c,ok,nx]=$$('button',el);const d=()=>{const w=W[n];c.textContent=back?w[1]:`${w[0]} /${w[2]}/`;$('p',el).textContent=`覚えた単語 ${k.length} / ${W.length}`};c.onclick=()=>{back=!back;c.animate([{transform:'rotateY(90deg)'},{transform:'none'}],250);d()};const go=()=>{n=(n+1)%W.length;back=false;d()};nx.onclick=go;ok.onclick=()=>{if(!k.includes(W[n][0]))k.push(W[n][0]);store.set('known',k);go()};d()};
+R.study=el=>{const Q={算数:[['7×8','56'],['144÷12','12'],['25%を分数で（a/b）','1/4']],理科:[['水が凍る温度（℃）','0'],['地球の衛星は？','月']],社会:[['日本一高い山','富士山'],['日本一大きい湖','琵琶湖']],英語:W.slice(0,8).map(w=>[w[1]+'を英語で',w[0]])};el.innerHTML=`<select>${Object.keys(Q).map(k=>`<option>${k}</option>`).join('')}</select><h3></h3><div class="row"><input placeholder="答え"><button>答える</button></div><p></p><textarea placeholder="学習メモ"></textarea>`;const s=$('select',el),i=$('input',el),t=$('textarea',el),sc=store.get('score',{});let q;const next=()=>{const a=Q[s.value];q=a[Math.random()*a.length|0];$('h3',el).textContent=q[0];i.value=''};s.onchange=next;$('button',el).onclick=()=>{const ok=i.value.trim().toLowerCase()===q[1];const r=sc[s.value]||[0,0];sc[s.value]=[r[0]+ok,r[1]+1];store.set('score',sc);$('p',el).textContent=`${ok?'正解':'不正解。答えは '+q[1]}（${sc[s.value].join(' / ')}）`;next()};t.value=store.get('memo','');t.oninput=()=>store.set('memo',t.value);next()};
+R.maps=el=>{const C=[['札幌',141.35,43.06],['仙台',140.87,38.27],['東京',139.69,35.69],['新潟',139.02,37.9],['甲府',138.57,35.66],['名古屋',136.91,35.18],['金沢',136.66,36.56],['大阪',135.5,34.69],['広島',132.46,34.39],['高松',134.05,34.34],['福岡',130.4,33.59],['鹿児島',130.56,31.6],['那覇',127.68,26.21]],X=a=>(a-127)*30,Y=a=>(46-a)*36;el.innerHTML=`<div class="row"><input placeholder="都市名"><button>拡大</button><button>縮小</button></div><p>都市の点を押すと中心に表示します。位置の確認用で、海岸線はありません。</p><svg style="flex:1;min-height:300px" fill="currentColor">${C.map(([n,a,b],i)=>`<g data-i="${i}" style="cursor:pointer"><circle cx="${X(a)}" cy="${Y(b)}" r="5" fill="#2d9cdb"/><text x="${X(a)+7}" y="${Y(b)+4}" font-size="11">${n}</text></g>`).join('')}</svg>`;const v=$('svg',el);let x=220,y=370,z=1;const d=()=>v.setAttribute('viewBox',`${x-250/z} ${y-380/z} ${500/z} ${760/z}`),go=c=>{x=X(c[1]);y=Y(c[2]);z=3;d();$('p',el).textContent=`${c[0]}　北緯${c[2]}° 東経${c[1]}°`};v.onclick=e=>{const g=e.target.closest('[data-i]');if(g)go(C[g.dataset.i])};$('input',el).oninput=e=>{const c=e.target.value&&C.find(c=>c[0].includes(e.target.value));if(c)go(c)};const[p,m]=$$('button',el);p.onclick=()=>{z*=1.4;d()};m.onclick=()=>{z/=1.4;d()};d()};
+R.store=el=>{el.innerHTML=APPS.map(a=>`<div class="item row">${icon(a.ic)}<span>${a.n}</span><span class="sp"></span><button data-open="${a.id}">開く</button></div>`).join('')};
+const calc0=R.calc;R.calc=el=>{calc0(el);el.insertAdjacentHTML('beforeend','<h3>単位変換</h3><div class="row"><input type="number" value="1"><select><option value="0.621371,km → マイル">km → マイル</option><option value="2.20462,kg → ポンド">kg → ポンド</option><option value="0.393701,cm → インチ">cm → インチ</option></select><b></b></div>');const i=$('input[type=number]',el),s=$('select',el),f=()=>$('b',el).textContent=+(i.value*parseFloat(s.value)).toFixed(4);i.oninput=s.onchange=f;f()};
+const more=(el,api,fmt,key)=>{if(FILE)return;const i=$('input',el),box=document.createElement('div');box.className='more';i.after(box);let t,cur=[];const fav=store.get(key,{});
+const show=a=>{cur=a;box.innerHTML=a.map((h,n)=>`<div class="item row"><span style="flex:1">${fmt(h.map(esc))}</span><button data-x="${n}">${fav[h[0]+h[1]]?'★':'☆'}</button></div>`).join('')};
+const run=async()=>{const q=i.value.trim();if(!q)return show(Object.values(fav));const{hits}=await req(api+'?q='+encodeURIComponent(q));if(q===i.value.trim())show(hits)};
+i.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(run,300)});box.onclick=e=>{const h=cur[e.target.dataset.x];if(!h)return;const k=h[0]+h[1];fav[k]?delete fav[k]:fav[k]=h;store.set(key,fav);e.target.textContent=fav[k]?'★':'☆'};run()};
+const dict0=R.dict;R.dict=el=>{dict0(el);more(el,'/api/dict',h=>`<b>${h[0]}</b>【${h[1]}】<br>${h[2]}`,'fx');el.insertAdjacentHTML('beforeend','<p class="sub">辞書データ: EDICT／KANJIDIC（EDRDG）</p>')};
+const kan0=R.kanji;R.kanji=el=>{kan0(el);more(el,'/api/kanji',h=>`<b style="font-size:26px">${h[0]}</b>　${h[1]}<br>部首番号 ${h[2]}・${h[3]}画・${h[4]}`,'fk')};
+const tr0=R.trans;R.trans=el=>{tr0(el);if(FILE)return;const box=document.createElement('div');el.append(box);$('button',el).addEventListener('click',async()=>{const{hits}=await req('/api/dict?q='+encodeURIComponent($('textarea',el).value.trim()));box.innerHTML=hits.slice(0,8).map(h=>h.map(esc)).map(h=>`<div class="item">${h[0]}【${h[1]}】 ${h[2]}</div>`).join('')})};
+launcher();
+</script></body></html>

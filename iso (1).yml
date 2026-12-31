@@ -1,0 +1,29 @@
+name: ISOを作る
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ISOをビルド
+        run: sudo bash build.sh
+
+      - name: 2GB超えなら分割
+        run: |
+          if [ $(stat -c%s imakana-os.iso) -gt 2000000000 ]; then
+            split -b 1900M imakana-os.iso imakana-os.iso.part-
+            rm imakana-os.iso
+          fi
+
+      - name: Releasesにアップロード
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1-${{ github.run_number }}
+          files: imakana-os.iso*

@@ -1,0 +1,27 @@
+IMAKANA OS 0.1 USBの作り方（Linuxは不要）
+
+必要なもの: 8GB以上のUSB（中身は全部消えます）、Windows PC、無料の GitHub アカウント、作るときのネット接続
+
+■ ISOを作る（GitHubが自動でやります）
+1. このzipを右クリック →「すべて展開」
+2. github.com にログイン →「New repository」→ 名前 imakana →「Private」を選んで作成
+   （Publicにすると曲が誰でも聴ける状態になります）
+3. 「uploading an existing file」を押し、展開したフォルダの「中身を全部」ドラッグ →「Commit changes」
+4. 上の「Actions」→ 左の「ISOを作る」→「Run workflow」。緑のチェックが付くまで待つ
+   ※「ISOを作る」が無い場合: Code → Add file → Create new file → 名前に .github/workflows/iso.yml と入力し、
+     展開した中の同じファイルの中身を貼って Commit
+5. リポジトリの「Releases」から imakana-os.iso をダウンロード
+   ※ part-aa, part-ab に分かれていたら、同じ場所でコマンドプロンプトを開いて:
+     copy /b imakana-os.iso.part-aa+imakana-os.iso.part-ab imakana-os.iso
+
+■ USBに書き込む
+6. https://rufus.ie の Rufus を起動し、USB と imakana-os.iso を選ぶ
+7. 「永続パーティションサイズ」を最大にする（忘れるとメモなどが再起動で消えます）
+8. スタート →「ISOイメージモードで書き込む」
+
+■ 起動する
+9. USBを挿したままPCを再起動し、起動メニュー（F12・F9・F11・Escなど機種で違う）でUSBを選ぶ
+10. メニューが出たら一番上を選んで Enter
+
+起動しないとき: UEFI設定で Secure Boot を一時的に無効にする
+M1以降のMacでは起動できません
